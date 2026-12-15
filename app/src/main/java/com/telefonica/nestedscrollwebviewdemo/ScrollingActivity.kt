@@ -5,8 +5,12 @@ import com.google.android.material.snackbar.Snackbar
 import androidx.appcompat.app.AppCompatActivity
 import android.view.Menu
 import android.view.MenuItem
+import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.telefonica.nestedscrollwebviewdemo.databinding.ActivityScrollingBinding
 
 class ScrollingActivity : AppCompatActivity() {
@@ -26,8 +30,23 @@ class ScrollingActivity : AppCompatActivity() {
             Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
                 .setAction("Action", null).show()
         }
-        binding.bottomFab.setOnClickListener {
-            binding.webView.evaluateJavascript("document.body.classList.toggle('expanded');", null)
+        binding.bottomFab.apply {
+            val initialBottomMargin = (layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+            ViewCompat.setOnApplyWindowInsetsListener(this) { view, windowInsets ->
+                val insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
+                view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = initialBottomMargin + insets.bottom
+                }
+                windowInsets
+            }
+            setOnClickListener {
+                binding.webView.evaluateJavascript(
+                    "document.body.classList.toggle('expanded');",
+                    null
+                )
+            }
         }
         WebView.setWebContentsDebuggingEnabled(true)
         binding.webView.apply {
@@ -76,6 +95,7 @@ class ScrollingActivity : AppCompatActivity() {
                 coordinatorBottomMatchingEnabled = true
                 true
             }
+
             R.id.action_set_regular_behaviour -> {
                 binding.webView.apply {
                     setCoordinatorBottomMatchingBehaviourEnabled(false)
@@ -84,6 +104,7 @@ class ScrollingActivity : AppCompatActivity() {
                 coordinatorBottomMatchingEnabled = false
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
