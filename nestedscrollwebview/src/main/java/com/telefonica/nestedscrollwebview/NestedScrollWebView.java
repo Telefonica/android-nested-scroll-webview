@@ -691,15 +691,11 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
             0, 0 // overscroll
         );
 
-        runAnimatedScroll(true, velocityX, velocityY);
+        runAnimatedScroll(velocityX, velocityY);
     }
 
-    private void runAnimatedScroll(boolean participateInNestedScrolling, int velocityX, int velocityY) {
-        if (participateInNestedScrolling) {
-            startNestedScrollForDelta(velocityX, velocityY, ViewCompat.TYPE_NON_TOUCH);
-        } else {
-            stopNestedScroll(ViewCompat.TYPE_NON_TOUCH);
-        }
+    private void runAnimatedScroll(int velocityX, int velocityY) {
+        startNestedScrollForDelta(velocityX, velocityY, ViewCompat.TYPE_NON_TOUCH);
         mLastScrollerX = getScrollX();
         mLastScrollerY = getScrollY();
         ViewCompat.postInvalidateOnAnimation(this);
