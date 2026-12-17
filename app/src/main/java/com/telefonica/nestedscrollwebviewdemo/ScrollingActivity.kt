@@ -7,7 +7,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -54,16 +53,7 @@ class ScrollingActivity : AppCompatActivity() {
                 javaScriptEnabled = true
                 domStorageEnabled = true
             }
-            webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    binding.swiperefresh.isRefreshing = false
-                    super.onPageFinished(view, url)
-                }
-            }
             loadUrl(SCROLLABLE_WEB_CONTENT_URL)
-        }
-        binding.swiperefresh.setOnRefreshListener {
-            binding.webView.reload()
         }
     }
 
