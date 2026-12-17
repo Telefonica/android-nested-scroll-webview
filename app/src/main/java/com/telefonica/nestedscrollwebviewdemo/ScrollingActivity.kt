@@ -5,8 +5,12 @@ import com.google.android.material.snackbar.Snackbar
 import androidx.appcompat.app.AppCompatActivity
 import android.view.Menu
 import android.view.MenuItem
+import android.view.ViewGroup
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import com.google.android.material.behavior.HideViewOnScrollBehavior
 import com.telefonica.nestedscrollwebviewdemo.databinding.ActivityScrollingBinding
 
 class ScrollingActivity : AppCompatActivity() {
@@ -26,22 +30,34 @@ class ScrollingActivity : AppCompatActivity() {
             Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
                 .setAction("Action", null).show()
         }
+        HideViewOnScrollBehavior.from(binding.bottomFab).setViewEdge(
+            HideViewOnScrollBehavior.EDGE_BOTTOM
+        )
+        binding.bottomFab.apply {
+            val initialBottomMargin = (layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+            ViewCompat.setOnApplyWindowInsetsListener(this) { view, windowInsets ->
+                val insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
+                view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = initialBottomMargin + insets.bottom
+                }
+                windowInsets
+            }
+            setOnClickListener {
+                binding.webView.evaluateJavascript(
+                    "document.body.classList.toggle('expanded');",
+                    null
+                )
+            }
+        }
         WebView.setWebContentsDebuggingEnabled(true)
         binding.webView.apply {
             with(settings) {
                 javaScriptEnabled = true
                 domStorageEnabled = true
             }
-            webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    binding.swiperefresh.isRefreshing = false
-                    super.onPageFinished(view, url)
-                }
-            }
             loadUrl(SCROLLABLE_WEB_CONTENT_URL)
-        }
-        binding.swiperefresh.setOnRefreshListener {
-            binding.webView.reload()
         }
     }
 
@@ -73,6 +89,7 @@ class ScrollingActivity : AppCompatActivity() {
                 coordinatorBottomMatchingEnabled = true
                 true
             }
+
             R.id.action_set_regular_behaviour -> {
                 binding.webView.apply {
                     setCoordinatorBottomMatchingBehaviourEnabled(false)
@@ -81,6 +98,7 @@ class ScrollingActivity : AppCompatActivity() {
                 coordinatorBottomMatchingEnabled = false
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
