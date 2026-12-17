@@ -263,7 +263,6 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
                 mLastMotionY = (int) ev.getY();
 
                 mActivePointerId = ev.getPointerId(0);
-                startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL | ViewCompat.SCROLL_AXIS_HORIZONTAL, ViewCompat.TYPE_TOUCH);
                 break;
             }
             case MotionEvent.ACTION_MOVE:
@@ -284,6 +283,7 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
                         parent.requestDisallowInterceptTouchEvent(true);
                     }
                     mIsBeingDragged = true;
+                    startNestedScrollForDelta(deltaX, deltaY, ViewCompat.TYPE_TOUCH);
                     if (deltaY > 0) {
                         deltaY -= mTouchSlop;
                     } else {
@@ -407,6 +407,7 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
                 int initialVelocityY = (int) velocityTracker.getYVelocity(mActivePointerId);
 
                 if ((Math.abs(initialVelocityY) >= mMinimumVelocity) || Math.abs(initialVelocityX) >= mMinimumVelocity) {
+                    startNestedScrollForDelta(-initialVelocityX, -initialVelocityY, ViewCompat.TYPE_TOUCH);
                     if (!edgeEffectFling(initialVelocityX, initialVelocityY)
                             && !dispatchNestedPreFling(-initialVelocityX, -initialVelocityY)) {
                         dispatchNestedFling(-initialVelocityX, -initialVelocityY, true);
@@ -690,18 +691,33 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
             0, 0 // overscroll
         );
 
-        runAnimatedScroll(true);
+        runAnimatedScroll(true, velocityX, velocityY);
     }
 
-    private void runAnimatedScroll(boolean participateInNestedScrolling) {
+    private void runAnimatedScroll(boolean participateInNestedScrolling, int velocityX, int velocityY) {
         if (participateInNestedScrolling) {
-            startNestedScroll(ViewCompat.SCROLL_AXIS_VERTICAL | ViewCompat.SCROLL_AXIS_HORIZONTAL, ViewCompat.TYPE_NON_TOUCH);
+            startNestedScrollForDelta(velocityX, velocityY, ViewCompat.TYPE_NON_TOUCH);
         } else {
             stopNestedScroll(ViewCompat.TYPE_NON_TOUCH);
         }
         mLastScrollerX = getScrollX();
         mLastScrollerY = getScrollY();
         ViewCompat.postInvalidateOnAnimation(this);
+    }
+
+    private void startNestedScrollForDelta(int deltaX, int deltaY, int type) {
+        final int primaryAxis;
+        final int secondaryAxis;
+        if (Math.abs(deltaY) >= Math.abs(deltaX)) {
+            primaryAxis = ViewCompat.SCROLL_AXIS_VERTICAL;
+            secondaryAxis = ViewCompat.SCROLL_AXIS_HORIZONTAL;
+        } else {
+            primaryAxis = ViewCompat.SCROLL_AXIS_HORIZONTAL;
+            secondaryAxis = ViewCompat.SCROLL_AXIS_VERTICAL;
+        }
+        if (!startNestedScroll(primaryAxis, type)) {
+            startNestedScroll(secondaryAxis, type);
+        }
     }
 
     private void endDrag() {
