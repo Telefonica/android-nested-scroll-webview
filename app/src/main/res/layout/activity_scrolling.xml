@@ -57,6 +57,7 @@
         android:layout_marginEnd="@dimen/fab_margin"
         app:layout_anchor="@id/webView"
         app:layout_anchorGravity="bottom|end"
+        app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
         android:text="@string/fab_toggle_webview_width"
         />
 

@@ -10,6 +10,7 @@ import android.webkit.WebView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import com.google.android.material.behavior.HideViewOnScrollBehavior
 import com.telefonica.nestedscrollwebviewdemo.databinding.ActivityScrollingBinding
 
 class ScrollingActivity : AppCompatActivity() {
@@ -29,6 +30,9 @@ class ScrollingActivity : AppCompatActivity() {
             Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
                 .setAction("Action", null).show()
         }
+        HideViewOnScrollBehavior.from(binding.bottomFab).setViewEdge(
+            HideViewOnScrollBehavior.EDGE_BOTTOM
+        )
         binding.bottomFab.apply {
             val initialBottomMargin = (layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
             ViewCompat.setOnApplyWindowInsetsListener(this) { view, windowInsets ->
